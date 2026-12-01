@@ -4,12 +4,12 @@
 
 WG Working Group                                              Y. N. Here
 Internet-Draft                                    Your Organization Here
-Intended status: Informational                           3 November 2026
-Expires: 7 May 2027
+Intended status: Standards Track                         1 December 2026
+Expires: 4 June 2027
 
 
-                           TODO - Your title
-                  draft-todo-yourname-protocol-latest
+      EAT Claims for the Measure/Log/Use (MLU) Attestation Pattern
+                    draft-howard-rats-eat-mlu-latest
 
 Abstract
 
@@ -21,8 +21,8 @@ About This Document
 
    The latest revision of this draft can be found at
    https://example.com/LATEST.  Status information for this document may
-   be found at https://datatracker.ietf.org/doc/draft-todo-yourname-
-   protocol/.
+   be found at https://datatracker.ietf.org/doc/draft-howard-rats-eat-
+   mlu/.
 
    Discussion of this document takes place on the WG Working Group
    mailing list (mailto:WG@example.com), which is archived at
@@ -46,7 +46,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 7 May 2027.
+   This Internet-Draft will expire on 4 June 2027.
 
 Copyright Notice
 
