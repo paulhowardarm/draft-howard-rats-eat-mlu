@@ -25,9 +25,9 @@ venue:
 
 author:
  -
-    fullname: Your Name Here
+    fullname: "Paul Howard"
     organization: Your Organization Here
-    email: your.email@example.com
+    email: "47385009+paulhowardarm@users.noreply.github.com"
 
 normative:
 
