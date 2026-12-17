@@ -6,8 +6,7 @@ measured-component = {
   ? authorities-label => [+ authority-id-type],
   ? flags-label => flags-type,
 }
-measurement //= (digested-measurement-label => digest // raw-\
-                                          measurement-label => bytes)
+measurement //= (digested-measurement-label => digest // raw-measurement-label => bytes)
 authority-id-type = eat.JC<bytes-b64u, bytes>
 flags-type = eat.JC<bytes8-b64u, bytes8>
 component-id = [
@@ -38,11 +37,3 @@ $measurements-body-json /= mc-json / text .b64u mc-cbor
 eat.JSON-ONLY<J> = J .feature "json"
 eat.CBOR-ONLY<C> = C .feature "cbor"
 eat.JC<J, C> = eat.JSON-ONLY<J> / eat.CBOR-ONLY<C>
-coswid.$version-scheme /= coswid.multipartnumeric / coswid.\
-multipartnumeric-suffix / coswid.alphanumeric / coswid.decimal / \
-                                           coswid.semver / int / text
-coswid.multipartnumeric = 1
-coswid.multipartnumeric-suffix = 2
-coswid.alphanumeric = 3
-coswid.decimal = 4
-coswid.semver = 16384
