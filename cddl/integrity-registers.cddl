@@ -1,5 +1,5 @@
 ;# import rfc9711 as eat
-;# import measured-component as eatmc
+;# import rfc10013 as eatmc
 
 integrity-registers = {
   + integrity-register-id => eatmc.digest
