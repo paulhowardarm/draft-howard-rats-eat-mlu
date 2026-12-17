@@ -18,7 +18,8 @@ cddl_deps := cddl/mlu-autogen.cddl
 
 $(drafts_xml): $(cddl_deps)
 
-$(cddl_deps): ; $(MAKE) -C cddl check
+.PHONY: force-cddl-check
+$(cddl_deps): force-cddl-check ; $(MAKE) -C cddl check
 
 cddl/%.cddl: cddl/%.cddl.in ; $(MAKE) -C cddl
 
