@@ -1,3 +1,0 @@
-;# import rfc9711 as eat
-
-measurement-type = bytes .size 32 / bytes .size 48 / bytes .size 64

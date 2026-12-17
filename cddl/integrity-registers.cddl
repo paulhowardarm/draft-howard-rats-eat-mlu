@@ -1,0 +1,16 @@
+;# import rfc9711 as eat
+;# import measured-component as eatmc
+
+integrity-registers = {
+  + integrity-register-id => eatmc.digest
+}
+
+integrity-register-id = named-register-id /
+                        eat.JC<decimal-register-id, uint>
+
+; Reserve all-digit spellings for numbered registers.
+named-register-id = text .regexp "[0-9]*[^0-9]([0-9]|[^0-9])*"
+
+; Require the canonical decimal spelling and the range of a CBOR uint.
+decimal-register-id = (text .regexp "0|[1-9][0-9]*") .and
+                      (text .json (0..18446744073709551615))
