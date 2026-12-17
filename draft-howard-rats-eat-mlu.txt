@@ -2,34 +2,42 @@
 
 
 
-WG Working Group                                              Y. N. Here
-Internet-Draft                                    Your Organization Here
-Intended status: Standards Track                         1 December 2026
-Expires: 4 June 2027
+Remote ATtestation ProcedureS                                  P. Howard
+Internet-Draft                                                       Arm
+Intended status: Standards Track                              T. Fossati
+Expires: 20 June 2027                                             NVIDIA
+                                                        17 December 2026
 
 
-      EAT Claims for the Measure/Log/Use (MLU) Attestation Pattern
+      EAT Claims for the Measure-Log-Use (MLU) Attestation Pattern
                     draft-howard-rats-eat-mlu-latest
 
 Abstract
 
-   TODO Abstract
+   This document defines an Entity Attestation Token (EAT) claim for
+   reporting the contents of integrity registers and a data type for
+   locating Reference Integrity Manifests (RIMs).  An EAT profile can
+   use these definitions to support Measure-Log-Use attestation, in
+   which the Attester reports register values in Evidence and supplies
+   the corresponding event log separately.
 
 About This Document
 
    This note is to be removed before publishing as an RFC.
 
    The latest revision of this draft can be found at
-   https://example.com/LATEST.  Status information for this document may
+   https://paulhowardarm.github.io/draft-howard-rats-eat-mlu/draft-
+   howard-rats-eat-mlu.html.  Status information for this document may
    be found at https://datatracker.ietf.org/doc/draft-howard-rats-eat-
    mlu/.
 
-   Discussion of this document takes place on the WG Working Group
-   mailing list (mailto:WG@example.com), which is archived at
-   https://example.com/WG.
+   Discussion of this document takes place on the Remote ATtestation
+   ProcedureS Working Group mailing list (mailto:rats@ietf.org), which
+   is archived at https://mailarchive.ietf.org/arch/browse/rats/.
+   Subscribe at https://www.ietf.org/mailman/listinfo/rats/.
 
    Source for this draft and an issue tracker can be found at
-   https://github.com/USER/REPO.
+   https://github.com/paulhowardarm/draft-howard-rats-eat-mlu.
 
 Status of This Memo
 
@@ -46,7 +54,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 4 June 2027.
+   This Internet-Draft will expire on 20 June 2027.
 
 Copyright Notice
 
@@ -66,15 +74,47 @@ Table of Contents
 
    1.  Introduction
    2.  Conventions and Definitions
-   3.  Security Considerations
-   4.  IANA Considerations
-   5.  Normative References
+   3.  Information Model
+   4.  Data Models
+     4.1.  RIM Sources
+       4.1.1.  CoSERV with RIM identifiers
+       4.1.2.  CoSERV with an embedded query
+       4.1.3.  URI template
+       4.1.4.  Static URIs
+     4.2.  Integrity Registers
+   5.  Security Considerations
+   6.  Privacy Considerations
+   7.  IANA Considerations
+     7.1.  New CBOR Tags
+     7.2.  New EAT Claims
+   8.  References
+     8.1.  Normative References
+     8.2.  Informative References
    Acknowledgments
-   Author's Address
+   Authors' Addresses
 
 1.  Introduction
 
-   TODO Introduction
+   In the Measure-Log-Use (MLU) pattern, an Attester measures a
+   component before using it, records the event in a log, and
+   incorporates the measurement into an integrity register.  The
+   Attester reports the resulting register values in an Entity
+   Attestation Token (EAT) [RFC9711] and makes the event log available
+   separately.  This lets an EAT profile cover events with different
+   semantics using a single claim.
+
+   A Verifier can replay the measurements in the log and compare the
+   resulting values with the attested register contents.  To appraise
+   the events themselves, the Verifier may need Endorsements or
+   Reference Values from the supply-chain actors responsible for the
+   measured components [RFC9334].  An event log entry can identify
+   sources of Reference Integrity Manifests (RIMs) that carry this
+   material.
+
+   This document defines the Integrity Registers claim and a reusable
+   RIM Sources data type.  The EAT profile and the event log format
+   determine how the log is conveyed, how events update registers, and
+   where RIM sources appear.
 
 2.  Conventions and Definitions
 
@@ -84,31 +124,377 @@ Table of Contents
    BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
    capitals, as shown here.
 
-3.  Security Considerations
+3.  Information Model
 
-   TODO Security
+   An integrity register is identified by a name or a number within the
+   attested environment.  Its reported contents comprise the hash
+   algorithm used by the register and one digest representing its value
+   when the Attester sampled it.  A set of integrity registers reports
+   one or more such observations.  For example, a Verifier can use the
+   register identifier to select the events that contributed to that
+   register and the algorithm identifier to replay them.
 
-4.  IANA Considerations
+   A RIM source describes where and how a consumer can request one or
+   more manifests relevant to an event.  A source can identify a service
+   and the selection criteria it accepts, a URI template and the
+   identifiers to expand into it, or individual manifest URIs.  A set of
+   RIM sources carries one or more such descriptions.  The authority of
+   the statements in a retrieved manifest is established during
+   appraisal (Section 5).
 
-   This document has no IANA actions.
+4.  Data Models
 
-5.  Normative References
+   The following definitions use the Concise Data Definition Language
+   (CDDL) [RFC8610] and the control operators in [RFC9741].  The CBOR
+   examples use diagnostic notation [RFC8949].
+
+4.1.  RIM Sources
+
+   The CBOR type rim-sources is a non-empty array.  Each element is a
+   map whose CBOR tag identifies the retrieval mechanism.  The CoSERV
+   query and selector types are defined in [I-D.ietf-rats-coserv].
+
+   =============== NOTE: '\' line wrapping per RFC 8792 ================
+
+   ;# import comid-autogen
+   ;# import corim-autogen
+   ;# import coserv-autogen
+   ;# import rfc9393 as coswid
+   ;# import rfc9711 as eat
+
+   rim-sources = [ + rim-source ]
+
+   rim-source = coserv-source / coserv-embedded-source / uri-template-\
+                                              source / static-uri-source
+
+   coserv-source = #6.88({
+     &(base-uri: 1)     => ~uri,
+     &(rim-selector: 2) => [ + coserv.rim-selector-id ],
+   })
+
+   coserv-embedded-source = #6.89({
+     &(base-uri: 1) => ~uri,
+     &(query: 2) => bstr .cbor coserv.query,
+     ? &(method: 3) => "GET" / "QUERY" ; default "GET"
+   })
+
+   uri-template-source =  #6.90({
+     &(url-template: 1) => ~uri,
+     &(rim-selector: 2) => [ + tstr ],
+   })
+
+   static-uri-source =  #6.91({
+     &(uris: 1) => [ + ~uri ],
+   })
+
+4.1.1.  CoSERV with RIM identifiers
+
+   Tag 88 pairs the base URI of a CoSERV service (key 1) with one or
+   more RIM selectors (key 2).  The consumer uses the selectors as the
+   rim-selector field of a CoSERV query by RIM identifier.  Each
+   selector identifies the kind of identifier and its value.  The
+   following example requests manifests by CoMID and CoRIM identifier
+   ([I-D.ietf-rats-corim]).
+
+   [
+     88({
+       1: "https://rims.example.com/coserv",
+       2: [
+         [0, "controller-boot-1.4"], / CoMID identifier /
+         [2, "controller-fw-2.0"]   / CoRIM identifier /
+       ]
+     })
+   ]
+
+4.1.2.  CoSERV with an embedded query
+
+   Tag 89 supplies the service base URI (key 1) and a byte string
+   containing the CBOR encoding of a CoSERV query map (key 2).  The
+   consumer uses that map as the query field of its CoSERV request.  The
+   optional method (key 3) is either GET or QUERY and defaults to GET.
+   The example requests source artifacts for the reference values of a
+   particular controller model.
+
+   [
+     89({
+       1: "https://rims.example.com/coserv",
+       2: << {
+         0: 2, / reference values /
+         1: {0: [[{1: "Example Devices", 2: "Controller A"}]]},
+         2: 1  / return source artifacts /
+       } >>,
+       3: "GET"
+     })
+   ]
+
+4.1.3.  URI template
+
+   Tag 90 supplies a URI template [RFC6570] (key 1) and one or more text
+   selectors (key 2).  The consumer expands the template once per
+   selector, binding the variable id to that selector.  The first
+   expansion yields https://rims.example.com/manifests/controller-boot-
+   1.4.cbor.
+
+   [
+     90({
+       1: "https://rims.example.com/manifests/{id}.cbor",
+       2: ["controller-boot-1.4", "controller-fw-2.0"]
+     })
+   ]
+
+4.1.4.  Static URIs
+
+   Tag 91 supplies one or more manifest URIs in the array at key 1.  The
+   consumer can retrieve a manifest directly from each listed URI.
+
+   [
+     91({
+       1: [
+         "https://rims.example.com/manifests/controller-boot-1.4.cbor",
+         "https://rims.example.com/manifests/controller-fw-2.0.cbor"
+       ]
+     })
+   ]
+
+4.2.  Integrity Registers
+
+   The value of the Integrity Registers claim MUST conform to the
+   integrity-registers rule below.  The JWT claim name is integrity-
+   registers and the CWT claim key is TBD1 (Section 7.2).  Each member
+   of the map associates a register identifier with exactly one digest
+   as defined in Section 4.2 of [RFC10013].
+
+   =============== NOTE: '\' line wrapping per RFC 8792 ================
+
+   ;# import rfc9711 as eat
+   ;# import rfc10013 as eatmc
+
+   integrity-registers = {
+     + integrity-register-id => eatmc.digest
+   }
+
+   integrity-register-id = named-register-id /
+                           eat.JC<decimal-register-id, uint>
+
+   ; Reserve all-digit spellings for numbered registers.
+   named-register-id = text .regexp "[0-9]*[^0-9]([0-9]|[^0-9])*"
+
+   ; Require the canonical decimal spelling and the range of a CBOR \
+                                                                   uint.
+   decimal-register-id = (text .regexp "0|[1-9][0-9]*") .and
+                         (text .json (0..18446744073709551615))
+
+   The JC generic from Appendix D of [RFC9711] selects the first type
+   for JSON and the second for CBOR.  A numbered register uses an
+   unsigned integer key in CBOR and its canonical decimal spelling in
+   JSON, with no leading zero except for the single digit 0.  A named
+   register uses the same text key in both encodings and contains at
+   least one character other than an ASCII decimal digit.  These rules
+   preserve register identity across serializations.
+
+   The first element of the digest array identifies the hash algorithm
+   by its integer ID or Hash Name String in the Named Information Hash
+   Algorithm Registry, as specified in [RFC10013].  The second element
+   carries the digest bytes as a CBOR byte string or an unpadded
+   base64url string in JSON.  The following examples report the same
+   values for numbered register 7 and named register boot, both using
+   SHA-256.
+
+   =============== NOTE: '\' line wrapping per RFC 8792 ================
+
+   {
+     7: [1, h'\
+     fa6d3b3d452c78a17d8711159dec0a4f693ca195aa2791ba81a387dafb6b1a1d'],
+     "boot": ["sha-256", h'\
+      b864e53bbaabedf6d620af705ce074c318ccfa230de69f582c69d4bcdae80a43']
+   }
+
+   {
+     "7": [1, "-m07PUUseKF9hxEVnewKT2k8oZWqJ5G6gaOH2vtrGh0"],
+     "boot": ["sha-256", "uGTlO7qr7fbWIK9wXOB0wxjM-iMN5p9YLGnUvNroCkM"]
+   }
+
+5.  Security Considerations
+
+   A compromised Attester can supply a RIM source under its control and
+   publish Reference Values that match its compromised state.
+   Authenticating the EAT establishes who reported the register
+   contents.  The Verifier needs a separate basis for trusting the party
+   that supplied the appraisal material.  Before using a retrieved
+   Endorsement or Reference Value for appraisal, the Verifier MUST
+   independently establish its authenticity, its issuer's authority for
+   the measured component, and its applicability to the event.  For
+   example, a Verifier can validate a signed CoRIM under a trust anchor
+   provisioned for the component supplier and check its validity period
+   and target environment.
+
+   An Attester can also direct a consumer to a service reachable only
+   from the consumer's network.  Consumers should apply local policy to
+   the destination of each request, including redirects.  When relying
+   on an event log, the Verifier needs to check that replay yields the
+   corresponding register values in authenticated Evidence.
+
+6.  Privacy Considerations
+
+   A RIM selector or manifest URI can disclose which firmware or
+   hardware a device uses.  An embedded CoSERV query can also identify a
+   particular Attester instance, allowing the service to correlate
+   requests over time.  A query sent using GET can be retained in URI
+   logs.  Profiles should use class or group selectors when instance-
+   level selection is unnecessary, and consumers should protect requests
+   in transit and limit retention of identifying query data.  The
+   privacy considerations of [I-D.ietf-rats-coserv] and [RFC9711] apply.
+
+7.  IANA Considerations
+
+7.1.  New CBOR Tags
+
+   IANA is requested to allocate the following values in the "CBOR Tags"
+   registry established by [RFC8949].
+
+    +===============+======+========================+================+
+    | Requested tag | Data | Semantics              | Reference      |
+    |               | item |                        |                |
+    +===============+======+========================+================+
+    | 88            | map  | RIM source using       | Section 4.1 of |
+    |               |      | CoSERV RIM identifiers | this document  |
+    +---------------+------+------------------------+----------------+
+    | 89            | map  | RIM source using an    | Section 4.1 of |
+    |               |      | embedded CoSERV query  | this document  |
+    +---------------+------+------------------------+----------------+
+    | 90            | map  | RIM source using a URI | Section 4.1 of |
+    |               |      | template               | this document  |
+    +---------------+------+------------------------+----------------+
+    | 91            | map  | RIM source using       | Section 4.1 of |
+    |               |      | static URIs            | this document  |
+    +---------------+------+------------------------+----------------+
+
+                                 Table 1
+
+   RFC Editor: Please update the CDDL and examples if IANA assigns
+   different tag values.
+
+7.2.  New EAT Claims
+
+   IANA is requested to register the Integrity Registers claim in the
+   "CBOR Web Token (CWT) Claims" registry established by [RFC8392] with
+   the following parameters.
+
+   *  Claim Name: integrity-registers
+
+   *  Claim Description: Observed integrity register values and their
+      hash algorithms
+
+   *  JWT Claim Name: integrity-registers
+
+   *  Claim Key: TBD1 (to be assigned by IANA)
+
+   *  Claim Value Type(s): map
+
+   *  Change Controller: IETF
+
+   *  Specification Document(s): Section 4.2 of this document
+
+   IANA is also requested to register the claim in the "JSON Web Token
+   Claims" registry established by [RFC7519] with the following
+   parameters.
+
+   *  Claim Name: integrity-registers
+
+   *  Claim Description: Observed integrity register values and their
+      hash algorithms
+
+   *  Change Controller: IETF
+
+   *  Specification Document(s): Section 4.2 of this document
+
+   RFC Editor: Please replace TBD1 throughout this document with the
+   assigned CWT claim key and remove these instructions before
+   publication.
+
+8.  References
+
+8.1.  Normative References
+
+   [I-D.ietf-rats-coserv]
+              Howard, P., Fossati, T., Birkholz, H., Kamal, S., Mandyam,
+              G., and D. Ma, "Concise Selector for Endorsements and
+              Reference Values", Work in Progress, Internet-Draft,
+              draft-ietf-rats-coserv-08, 30 October 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-rats-
+              coserv-08>.
 
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
               DOI 10.17487/RFC2119, March 1997,
               <https://www.rfc-editor.org/rfc/rfc2119>.
 
+   [RFC6570]  Gregorio, J., Fielding, R., Hadley, M., Nottingham, M.,
+              and D. Orchard, "URI Template", RFC 6570,
+              DOI 10.17487/RFC6570, March 2012,
+              <https://www.rfc-editor.org/rfc/rfc6570>.
+
+   [RFC7519]  Jones, M., Bradley, J., and N. Sakimura, "JSON Web Token
+              (JWT)", RFC 7519, DOI 10.17487/RFC7519, May 2015,
+              <https://www.rfc-editor.org/rfc/rfc7519>.
+
    [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
 
+   [RFC8392]  Jones, M., Wahlstroem, E., Erdtman, S., and H. Tschofenig,
+              "CBOR Web Token (CWT)", RFC 8392, DOI 10.17487/RFC8392,
+              May 2018, <https://www.rfc-editor.org/rfc/rfc8392>.
+
+   [RFC8610]  Birkholz, H., Vigano, C., and C. Bormann, "Concise Data
+              Definition Language (CDDL): A Notational Convention to
+              Express Concise Binary Object Representation (CBOR) and
+              JSON Data Structures", RFC 8610, DOI 10.17487/RFC8610,
+              June 2019, <https://www.rfc-editor.org/rfc/rfc8610>.
+
+   [RFC8949]  Bormann, C. and P. Hoffman, "Concise Binary Object
+              Representation (CBOR)", STD 94, RFC 8949,
+              DOI 10.17487/RFC8949, December 2020,
+              <https://www.rfc-editor.org/rfc/rfc8949>.
+
+   [RFC9711]  Lundblade, L., Mandyam, G., O'Donoghue, J., and C.
+              Wallace, "The Entity Attestation Token (EAT)", RFC 9711,
+              DOI 10.17487/RFC9711, April 2025,
+              <https://www.rfc-editor.org/rfc/rfc9711>.
+
+   [RFC9741]  Bormann, C., "Concise Data Definition Language (CDDL):
+              Additional Control Operators for the Conversion and
+              Processing of Text", RFC 9741, DOI 10.17487/RFC9741, March
+              2025, <https://www.rfc-editor.org/rfc/rfc9741>.
+
+   [RFC10013] Frost, S., Fossati, T., Tschofenig, H., and H. Birkholz,
+              "Entity Attestation Token (EAT) Measured Component",
+              RFC 10013, DOI 10.17487/RFC10013, July 2026,
+              <https://www.rfc-editor.org/rfc/rfc10013>.
+
+8.2.  Informative References
+
+   [I-D.ietf-rats-corim]
+              Birkholz, H., Fossati, T., Deshpande, Y., Smith, N., and
+              W. Pan, "Concise Reference Integrity Manifest", Work in
+              Progress, Internet-Draft, draft-ietf-rats-corim-12, 1
+              November 2026, <https://datatracker.ietf.org/doc/html/
+              draft-ietf-rats-corim-12>.
+
+   [RFC9334]  Birkholz, H., Thaler, D., Richardson, M., Smith, N., and
+              W. Pan, "Remote ATtestation procedureS (RATS)
+              Architecture", RFC 9334, DOI 10.17487/RFC9334, January
+              2023, <https://www.rfc-editor.org/rfc/rfc9334>.
+
 Acknowledgments
 
-   TODO acknowledge.
+Authors' Addresses
 
-Author's Address
+   Paul Howard
+   Arm
+   Email: paul.howard@arm.com
 
-   Your Name Here
-   Your Organization Here
-   Email: your.email@example.com
+
+   Thomas Fossati
+   NVIDIA
+   Email: tfossati@nvidia.com
