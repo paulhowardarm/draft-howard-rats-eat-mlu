@@ -1,0 +1,29 @@
+;# import comid-autogen
+;# import corim-autogen
+;# import coserv-autogen
+;# import rfc9393 as coswid
+;# import rfc9711 as eat
+
+rim-sources = [ + rim-source ]
+
+rim-source = coserv-source / coserv-embedded-source / uri-template-source / static-uri-source
+
+coserv-source = #6.88({
+  &(base-uri: 1)     => ~uri,
+  &(rim-selector: 2) => [ + coserv.rim-selector-id ],
+})
+
+coserv-embedded-source = #6.89({
+  &(base-uri: 1) => ~uri,
+  &(query: 2) => bstr .cbor coserv.query,
+  ? &(method: 3) => "GET" / "QUERY" ; default "GET"
+})
+
+uri-template-source =  #6.90({
+  &(url-template: 1) => ~uri,
+  &(rim-selector: 2) => [ + tstr ],
+})
+
+static-uri-source =  #6.91({
+  &(uris: 1) => [ + ~uri ],
+})

@@ -12,9 +12,12 @@ v: 3
 area: "Security"
 workgroup: "Remote ATtestation ProcedureS"
 keyword:
- - next generation
- - unicorn
- - AI-native
+ - RATS
+ - attestation
+ - measurement
+ - log
+ - endorsement
+ - reference value
 venue:
   group: "Remote ATtestation ProcedureS"
   type: "Working Group"
@@ -24,10 +27,14 @@ venue:
   latest: "https://paulhowardarm.github.io/draft-howard-rats-eat-mlu/draft-howard-rats-eat-mlu.html"
 
 author:
- -
-    fullname: "Paul Howard"
-    organization: Your Organization Here
-    email: "47385009+paulhowardarm@users.noreply.github.com"
+- ins: P. Howard
+  name: Paul Howard
+  organization: Arm
+  email: paul.howard@arm.com
+- ins: T. Fossati
+  name: Thomas Fossati
+  organization: NVIDIA
+  email: tfossati@nvidia.com
 
 normative:
 

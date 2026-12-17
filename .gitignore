@@ -13,6 +13,10 @@
 /.refcache
 /.venv/
 /.vscode/
+/cddl/comid-autogen.cddl
+/cddl/corim-autogen.cddl
+/cddl/coserv-autogen.cddl
+/cddl/mlu-autogen.cddl
 /lib
 /node_modules/
 /versioned/

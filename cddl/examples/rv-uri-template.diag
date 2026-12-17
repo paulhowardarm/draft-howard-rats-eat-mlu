@@ -1,0 +1,6 @@
+[
+  90({
+    1: "https://rims.example.com/manifests/{id}.cbor",
+    2: ["controller-boot-1.4", "controller-fw-2.0"]
+  })
+]

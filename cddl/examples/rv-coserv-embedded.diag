@@ -1,0 +1,11 @@
+[
+  89({
+    1: "https://rims.example.com/coserv",
+    2: << {
+      0: 2, / reference values /
+      1: {0: [[{1: "Example Devices", 2: "Controller A"}]]},
+      2: 1  / return source artifacts /
+    } >>,
+    3: "GET"
+  })
+]

@@ -1,0 +1,9 @@
+[
+  88({
+    1: "https://rims.example.com/coserv",
+    2: [
+      [0, "controller-boot-1.4"], / CoMID identifier /
+      [2, "controller-fw-2.0"]   / CoRIM identifier /
+    ]
+  })
+]

@@ -13,3 +13,24 @@ else
 	    https://github.com/martinthomson/i-d-template $(LIBDIR)
 endif
 endif
+
+cddl_deps := cddl/mlu-autogen.cddl
+
+$(drafts_xml): $(cddl_deps)
+
+$(cddl_deps): ; $(MAKE) -C cddl check
+
+cddl/%.cddl: cddl/%.cddl.in ; $(MAKE) -C cddl
+
+clean:: ; $(MAKE) -C cddl clean
+
+lint:: http-lint
+
+rfc-http-validate ?= rfc-http-validate
+.SECONDARY: $(drafts_xml)
+.PHONY: http-lint
+http-lint: $(addsuffix .http-lint.txt,$(addprefix .,$(drafts)))
+.PHONY: .%.http-lint.txt
+.%.http-lint.txt: %.xml $(DEPS_FILES)
+	$(trace) $< -s http-lint $(rfc-http-validate) -q $<
+	@touch $@
