@@ -5,8 +5,8 @@
 Remote ATtestation ProcedureS                                  P. Howard
 Internet-Draft                                                       Arm
 Intended status: Standards Track                              T. Fossati
-Expires: 20 June 2027                                             NVIDIA
-                                                        17 December 2026
+Expires: 21 June 2027                                             NVIDIA
+                                                        18 December 2026
 
 
       EAT Claims for the Measure-Log-Use (MLU) Attestation Pattern
@@ -54,7 +54,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 20 June 2027.
+   This Internet-Draft will expire on 21 June 2027.
 
 Copyright Notice
 
@@ -349,6 +349,15 @@ Table of Contents
 
 7.1.  New CBOR Tags
 
+      |  *RFC Editor:* This document uses the CPA (code point
+      |  allocation) convention described in
+      |  [I-D.bormann-cbor-draft-numbers].  For each usage of the term
+      |  "CPA", please remove the prefix "CPA" from the indicated value
+      |  and replace the residue with the value assigned by IANA.
+      |  Perform an analogous substitution for all other occurrences of
+      |  the prefix "CPA" in the document.  Finally, please remove this
+      |  note.
+
    IANA is requested to allocate the following values in the "CBOR Tags"
    registry established by [RFC8949].
 
@@ -356,23 +365,23 @@ Table of Contents
     | Requested tag | Data | Semantics              | Reference      |
     |               | item |                        |                |
     +===============+======+========================+================+
-    | 88            | map  | RIM source using       | Section 4.1 of |
+    | CPA88         | map  | RIM source using       | Section 4.1 of |
     |               |      | CoSERV RIM identifiers | this document  |
     +---------------+------+------------------------+----------------+
-    | 89            | map  | RIM source using an    | Section 4.1 of |
+    | CPA89         | map  | RIM source using an    | Section 4.1 of |
     |               |      | embedded CoSERV query  | this document  |
     +---------------+------+------------------------+----------------+
-    | 90            | map  | RIM source using a URI | Section 4.1 of |
+    | CPA90         | map  | RIM source using a URI | Section 4.1 of |
     |               |      | template               | this document  |
     +---------------+------+------------------------+----------------+
-    | 91            | map  | RIM source using       | Section 4.1 of |
+    | CPA91         | map  | RIM source using       | Section 4.1 of |
     |               |      | static URIs            | this document  |
     +---------------+------+------------------------+----------------+
 
                                  Table 1
 
-   RFC Editor: Please update the CDDL and examples if IANA assigns
-   different tag values.
+      |  *RFC Editor:* Please update the CDDL and examples if IANA
+      |  assigns different tag values.
 
 7.2.  New EAT Claims
 
@@ -408,9 +417,9 @@ Table of Contents
 
    *  Specification Document(s): Section 4.2 of this document
 
-   RFC Editor: Please replace TBD1 throughout this document with the
-   assigned CWT claim key and remove these instructions before
-   publication.
+      |  *RFC Editor:* Please replace TBD1 throughout this document with
+      |  the assigned CWT claim key and remove these instructions before
+      |  publication.
 
 8.  References
 
@@ -473,6 +482,13 @@ Table of Contents
               <https://www.rfc-editor.org/rfc/rfc10013>.
 
 8.2.  Informative References
+
+   [I-D.bormann-cbor-draft-numbers]
+              Bormann, C., "Managing CBOR codepoints in Internet-
+              Drafts", Work in Progress, Internet-Draft, draft-bormann-
+              cbor-draft-numbers-08, 27 June 2026,
+              <https://datatracker.ietf.org/doc/html/draft-bormann-cbor-
+              draft-numbers-08>.
 
    [I-D.ietf-rats-corim]
               Birkholz, H., Fossati, T., Deshpande, Y., Smith, N., and
