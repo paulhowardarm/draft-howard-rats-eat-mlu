@@ -18,6 +18,7 @@
 /cddl/coserv-autogen.cddl
 /cddl/mlu-autogen.cddl
 /cddl/registers-autogen.cddl
+/cddl/rim-sources.cddl
 /cddl/examples/*.cbor
 /lib
 /node_modules/

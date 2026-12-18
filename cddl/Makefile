@@ -15,6 +15,7 @@ $(eval $(call cddl_check_template,registers,integrity-registers.cddl,$(REGISTER_
 
 mlu-autogen.cddl registers-autogen.cddl: rfc9711.cddl rfc10013.cddl
 
+include subst.mk
 include comid.mk
 include corim.mk
 include coserv.mk

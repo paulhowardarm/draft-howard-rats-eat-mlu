@@ -188,16 +188,23 @@ The privacy considerations of {{I-D.ietf-rats-coserv}} and {{RFC9711}} apply.
 
 ## New CBOR Tags
 
+{:aside}
+> **RFC Editor:** This document uses the CPA (code point allocation) convention described in {{?I-D.bormann-cbor-draft-numbers}}.
+> For each usage of the term "CPA", please remove the prefix "CPA" from the indicated value and replace the residue with the value assigned by IANA.
+> Perform an analogous substitution for all other occurrences of the prefix "CPA" in the document.
+> Finally, please remove this note.
+
 IANA is requested to allocate the following values in the "CBOR Tags" registry established by {{RFC8949}}.
 
 | Requested tag | Data item | Semantics | Reference |
 | --- | --- | --- | --- |
-| 88 | map | RIM source using CoSERV RIM identifiers | {{rim-sources}} of this document |
-| 89 | map | RIM source using an embedded CoSERV query | {{rim-sources}} of this document |
-| 90 | map | RIM source using a URI template | {{rim-sources}} of this document |
-| 91 | map | RIM source using static URIs | {{rim-sources}} of this document |
+| CPA88 | map | RIM source using CoSERV RIM identifiers | {{rim-sources}} of this document |
+| CPA89 | map | RIM source using an embedded CoSERV query | {{rim-sources}} of this document |
+| CPA90 | map | RIM source using a URI template | {{rim-sources}} of this document |
+| CPA91 | map | RIM source using static URIs | {{rim-sources}} of this document |
 
-RFC Editor: Please update the CDDL and examples if IANA assigns different tag values.
+{:aside}
+> **RFC Editor:** Please update the CDDL and examples if IANA assigns different tag values.
 
 ## New EAT Claims {#iana-claims}
 
@@ -218,7 +225,8 @@ IANA is also requested to register the claim in the "JSON Web Token Claims" regi
 * Change Controller: IETF
 * Specification Document(s): {{integrity-registers}} of this document
 
-RFC Editor: Please replace TBD1 throughout this document with the assigned CWT claim key and remove these instructions before publication.
+{:aside}
+> **RFC Editor:** Please replace TBD1 throughout this document with the assigned CWT claim key and remove these instructions before publication.
 
 --- back
 
